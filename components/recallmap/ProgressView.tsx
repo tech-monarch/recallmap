@@ -1,5 +1,7 @@
 "use client";
 
+import RealProgress from "@/components/recallmap/progress/RealProgress";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -56,7 +58,7 @@ function StatCard({ label, value, note, feature, onClick }: { label: string; val
   );
 }
 
-export default function ProgressView() {
+function DemoProgressView() {
   const { subjects, materials, isDemo } = useLibrary();
   const [picked, setPicked] = useState<string | null>(null);
   const [filter, setFilter] = useState<UnderstandingState | null>(null);
@@ -390,4 +392,10 @@ export default function ProgressView() {
       {panel && renderPanel(panel)}
     </div>
   );
+}
+
+/** A signed-in learner sees their real learner states (B7); everyone else keeps the labelled demonstration unchanged. */
+export default function ProgressView() {
+  const { source } = useLibrary();
+  return source === "account" ? <RealProgress /> : <DemoProgressView />;
 }

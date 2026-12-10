@@ -1,22 +1,41 @@
-import Link from "next/link";
-import RecallMark from "@/components/recallmap/RecallMark";
-import { btnPrimary, btnSecondary } from "@/components/recallmap/styles";
-import { paths } from "@/utils/paths";
+import type { Metadata } from "next";
+import Audiences from "@/components/landing/Audiences";
+import Evidence from "@/components/landing/Evidence";
+import Features from "@/components/landing/Features";
+import FinalCta from "@/components/landing/FinalCta";
+import Footer from "@/components/landing/Footer";
+import Hero from "@/components/landing/Hero";
+import HowItWorks from "@/components/landing/HowItWorks";
+import LandingNav from "@/components/landing/LandingNav";
+import Retention from "@/components/landing/Retention";
+import Showcase from "@/components/landing/Showcase";
 
+const TITLE = "RecallMap: Understand more. Remember what matters.";
+const DESCRIPTION = "RecallMap helps you organise what you study, see how ideas connect, measure what you actually understand and keep the knowledge that matters.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "RecallMap", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+};
+
+/** Public marketing page. A server component: only LandingNav (the mobile menu) ships client JavaScript. */
 export default function Home() {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-canvas px-6 py-16">
-      <span aria-hidden className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-soft" />
-      <span aria-hidden className="absolute -bottom-16 -right-10 h-56 w-56 rotate-12 rounded-[56px] bg-brand-soft" />
-      <div className="relative flex flex-col items-center text-center">
-        <RecallMark className="h-16 w-16" />
-        <h1 className="mt-6 font-ui text-5xl font-bold tracking-[-0.04em] text-ink sm:text-6xl">RecallMap</h1>
-        <p className="mt-4 max-w-md text-xl text-ink-2">Understand more. Remember what matters.</p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href={paths.login} className={btnPrimary}>Sign in</Link>
-          <Link href={paths.dashboard} className={btnSecondary}>Open workspace</Link>
-        </div>
-      </div>
-    </main>
+    <>
+      <LandingNav />
+      <main id="main" className="flex-1 bg-canvas">
+        <Hero />
+        <HowItWorks />
+        <Showcase />
+        <Features />
+        <Evidence />
+        <Retention />
+        <Audiences />
+        <FinalCta />
+      </main>
+      <Footer />
+    </>
   );
 }

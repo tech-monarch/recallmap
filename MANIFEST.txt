@@ -1,0 +1,12 @@
+RecallMap integrated application (final)
+Date:            2026-12-08
+Git commit:      7e143e7e5a38b26dcffb2179ba94d697116ec71b  (branch integrated-application)
+Tree hash:       7eb47e79c7f507096d151aa950550ecaef2536c6
+Baseline:        c53fb40de1f26a1f586c2559bb11d6b8f1846966  (branch b5.5, "B5.5 r1: README revision notice"); tag baseline-b5.5-r1; main 6ff719e51edbc0023976c80d4dd24f6b16322cee
+Merged (order):  B6 10fc2d91d131983e0923eae9221deec8309c3bab -> B7 d98847dc381a837ea77333a73e2d34ef36108f69 -> B9 cb13119 (see audit) -> B8 1927cb615c79a36010f636abf5ae22ccbaee44d5 -> Landing Phase A 5128a4f4a324842e62843293b54579d59f077ceb
+Counts:          tracked files 657; manifest 1; total files 658; directory entries 200; total archive entries 858
+Contents:        complete integrated source. No .git, node_modules, .next, .env (only .env.example), logs, temporary databases or learner data.
+Companion files: RecallMap_2026-12-08_Integrated_Application_r1.bundle (full history, same commit), RecallMap_2026-12-08_Integrated_Application_r1_patches.mbox (linearised series from the baseline), RecallMap_2026-12-08_Integrated_Application_r1_SHA256.txt, reports.
+AI:              NO AI model connected. No provider, key or real learner data used. No dependency added.
+VERIFICATION:    SOURCE-COMPLETE, ONLY PARTLY VERIFIED. NOT run: npm ci, typecheck, lint, vitest, any database test, migrations on PostgreSQL, drizzle-kit generate, production build, real-server E2E, real browser verification of the Next.js app. Run in this package: check:cycles PASS (192 files), check:docs PASS, 494 files parse with 0 syntax errors and 1,763 local imports resolve, 356 pure-logic tests pass under a stand-in runner (not vitest). See docs/integration/VERIFICATION_REPORT.md.
+Start here:      docs/integration/README.md

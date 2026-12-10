@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MaterialTextDto } from "@/src/contracts/library";
+import { apiFetch } from "@/lib/recallmap/api";
 import { usePreferences } from "@/lib/recallmap/preferences-store";
 import { preferredTutorModes } from "@/lib/recallmap/preferences";
 import Link from "next/link";
@@ -11,6 +13,7 @@ import { askTutor, gradeAnswer, practiceFor, type GradeResult } from "@/lib/reca
 import type { LibraryMaterial } from "@/lib/recallmap/library-store";
 import { DemoBadge, StateChip } from "@/components/recallmap/shared";
 import CodeText from "@/components/recallmap/CodeText";
+import { StudyCompanion } from "@/components/recallmap/companion/CompanionHome";
 import { btnPrimary, eyebrow, field } from "@/components/recallmap/styles";
 
 type Msg = { id: number; role: "learner" | "tutor"; text: string; demo?: boolean; mode?: TutorMode };
@@ -31,7 +34,42 @@ const QUICK: { mode: Exclude<TutorMode, "answer">; label: string; ask: string }[
   { mode: "analogy", label: "Use an analogy", ask: "Give me an analogy" },
 ];
 
-export default function StudyWorkspace({ material, subjectName, initialConcept = null }: { material: LibraryMaterial; subjectName: string; initialConcept?: string | null }) {
+/** The learner's own extracted text, fetched from the server once the material is ready. Never invents content. */
+function useMaterialText(material: LibraryMaterial): { sections: Array<{ heading: string; body: string }> | null; message: string } {
+  const [result, setResult] = useState<{ id: string; sections: Array<{ heading: string; body: string }> | null; error: boolean } | null>(null);
+  const wanted = material.source === "account" && material.status === "ready";
+  useEffect(() => {
+    if (!wanted) return;
+    let cancelled = false;
+    apiFetch<MaterialTextDto>(`/api/v1/materials/${material.id}/text`)
+      .then((d) => !cancelled && setResult({ id: material.id, error: false, sections: d.sections.map((x) => ({ heading: x.heading ?? (x.pageStart ? `${material.format === "pptx" ? "Slide" : "Page"} ${x.pageStart}` : material.title), body: x.text })) }))
+      .catch(() => !cancelled && setResult({ id: material.id, error: true, sections: null }));
+    return () => { cancelled = true; };
+  }, [wanted, material.id, material.format, material.title]);
+  if (wanted && result?.id === material.id && result.sections) return { sections: result.sections, message: "" };
+  if (wanted) return { sections: null, message: result?.id === material.id && result.error ? "The text of this material could not be loaded. Try again in a moment." : "Loading the material…" };
+  switch (material.status) {
+    case "queued": return { sections: null, message: "This material is waiting to be processed. Its text will appear here when it is ready." };
+    case "processing": return { sections: null, message: "This material is being processed. Its text will appear here when it is ready." };
+    case "failed": return { sections: null, message: `This material could not be processed: ${material.errorMessage ?? "unknown reason"}. You can retry from My Library.` };
+    default: return { sections: null, message: "This material has no readable text yet." };
+  }
+}
+
+/** Splits a section so the passage a concept was found in can be highlighted, exactly as it was quoted. */
+function Passage({ body, highlight, children }: { body: string; highlight?: string | null; children: (text: string) => React.ReactNode }) {
+  const at = highlight ? body.indexOf(highlight) : -1;
+  if (!highlight || at < 0) return <>{children(body)}</>;
+  return (
+    <>
+      {children(body.slice(0, at))}
+      <mark id="rm-highlight" className="block rounded-lg border-l-4 border-brand bg-brand-soft px-3 py-2 text-ink">{highlight}</mark>
+      {children(body.slice(at + highlight.length))}
+    </>
+  );
+}
+
+export default function StudyWorkspace({ material, subjectName, initialConcept = null, highlight = null }: { material: LibraryMaterial; subjectName: string; initialConcept?: string | null; highlight?: string | null }) {
   const concepts = useMemo(() => DEMO_CONCEPTS.filter((c) => c.subjectId === material.subjectId), [material.subjectId]);
   const stateOf = (id: string) => DEMO_LEARNER_STATES.find((s) => s.conceptId === id)?.state ?? "not-assessed";
   const initial = concepts.find((c) => c.id === initialConcept)?.id ?? concepts.find((c) => stateOf(c.id) === "suspected-gap")?.id ?? concepts[0]?.id ?? null;
@@ -52,7 +90,13 @@ export default function StudyWorkspace({ material, subjectName, initialConcept =
   const concept = concepts.find((c) => c.id === focus) ?? null;
   const questions = practiceFor(focus);
   const q = questions[qIndex % Math.max(questions.length, 1)];
-  const sections = DEMO_MATERIAL_TEXT[material.id] ?? (material.content ? [{ heading: material.title, body: material.content }] : null);
+  const real = useMaterialText(material);
+  const account = material.source === "account";
+  const sections = account ? real.sections : (DEMO_MATERIAL_TEXT[material.id] ?? (material.content ? [{ heading: material.title, body: material.content }] : null));
+  const found = !!highlight && !!sections?.some((s) => s.body.includes(highlight));
+  useEffect(() => {
+    if (found) document.getElementById("rm-highlight")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [found]);
 
   async function ask(mode: TutorMode, label: string, question?: string) {
     setError("");
@@ -92,33 +136,39 @@ export default function StudyWorkspace({ material, subjectName, initialConcept =
           <h1 className="mt-1 truncate font-ui text-[24px] font-bold tracking-[-0.02em] text-ink">{material.title}</h1>
           <p className="text-[15px] text-ink-2">{subjectName}</p>
         </div>
-        <DemoBadge label="Tutor: demonstration responses, no AI connected" />
+        {!account && <DemoBadge label="Tutor: demonstration responses, no AI connected" />}
       </div>
 
       <div className="mb-4 flex gap-1 rounded-full border border-line bg-card p-1 lg:hidden" role="tablist" aria-label="Study panels">
         {(["material", "tutor"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`flex-1 rounded-full px-3 py-2 font-ui text-sm font-semibold ${tab === t ? "bg-brand text-white" : "text-ink-2 hover:text-ink"}`}>{t === "material" ? "Material" : "Tutor"}</button>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`flex-1 rounded-full px-3 py-2 font-ui text-sm font-semibold ${tab === t ? "bg-brand text-white" : "text-ink-2 hover:text-ink"}`}>{t === "material" ? "Material" : account ? "Companion" : "Tutor"}</button>
         ))}
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Reading surface: Source Sans 3, 18px, generous leading */}
         <section aria-label="Material" className={`${panel} px-5 py-6 sm:px-8 ${tab === "material" ? "" : "hidden lg:block"} lg:max-h-[72vh] lg:overflow-auto`}>
+          {found && <p role="status" className="mb-5 rounded-lg bg-brand-soft px-3 py-2 text-[14px] font-semibold text-brand-text">Showing the passage a concept was found in.</p>}
           {sections ? (
-            sections.map((s) => (
-              <article key={s.heading} className="mb-9 last:mb-0">
+            sections.map((s, i) => (
+              <article key={`${i}-${s.heading}`} className="mb-9 last:mb-0">
                 <h3 className="font-ui text-xl font-bold tracking-[-0.02em] text-ink">{s.heading}</h3>
                 <div className="mt-3 max-w-[66ch] space-y-3.5 font-reading">
-                  <CodeText text={s.body} proseClass="text-[17px] leading-[1.75] text-ink" />
+                  <Passage body={s.body} highlight={highlight}>{(t) => (t.trim() ? <CodeText text={t} proseClass="text-[17px] leading-[1.75] text-ink" /> : null)}</Passage>
                 </div>
               </article>
             ))
           ) : (
-            <p className="text-base text-ink-2">This material has not been processed, so its content cannot be shown here yet. PDF reading arrives with the document-processing backend.</p>
+            <p className="text-base text-ink-2" role="status">{account ? real.message : "This material has not been processed, so its content cannot be shown here yet."}</p>
           )}
         </section>
 
         {/* Tutor */}
+        {account ? (
+          <section aria-label="Companion" className={`${panel} flex flex-col ${tab === "tutor" ? "" : "hidden lg:flex"} lg:max-h-[72vh]`}>
+            <StudyCompanion subjectId={material.subjectId} subjectName={subjectName} materialId={material.id} />
+          </section>
+        ) : (
         <section aria-label="Tutor" className={`${panel} flex flex-col ${tab === "tutor" ? "" : "hidden lg:flex"} lg:max-h-[72vh]`}>
           <div className="border-b border-line p-5">
             {concepts.length === 0 ? (
@@ -174,10 +224,11 @@ export default function StudyWorkspace({ material, subjectName, initialConcept =
             </form>
           </div>
         </section>
+        )}
       </div>
 
       {/* Practice */}
-      <section id="practice" aria-label="Practice" className={`${panel} mt-4 p-5 sm:p-7`}>
+      {!account && <section id="practice" aria-label="Practice" className={`${panel} mt-4 p-5 sm:p-7`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="font-ui text-lg font-bold tracking-[-0.015em] text-ink">Practice{concept ? `: ${concept.name}` : ""}</h3><span className="text-[13px] text-ink-3">Graded locally, not saved yet</span></div>
         {!q ? (
           <p className="mt-3 text-base text-ink-2">No practice questions for this concept yet.</p>
@@ -206,7 +257,8 @@ export default function StudyWorkspace({ material, subjectName, initialConcept =
             )}
           </div>
         )}
-      </section>
+      </section>}
+      {account && <p className="mt-4 rounded-2xl border border-line bg-card px-5 py-4 text-[15px] text-ink-2">Practice questions and assessment arrive in a later milestone. Nothing here pretends to grade you yet.</p>}
     </div>
   );
 }

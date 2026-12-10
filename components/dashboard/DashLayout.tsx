@@ -8,10 +8,12 @@ import { TooltipProvider } from "../ui/tooltip";
 import DashNav from "@/app/dashboard/DashNav";
 import { LibraryProvider } from "@/lib/recallmap/library-store";
 import { PreferencesProvider } from "@/lib/recallmap/preferences-store";
+import { MeProvider } from "@/lib/recallmap/me-store";
 
 export default function DashboardLayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
+    <MeProvider>
     <TooltipProvider>
       <SidebarProvider defaultOpen>
         <AppSidebar />
@@ -22,5 +24,6 @@ export default function DashboardLayoutWrapper({ children }: { children: React.R
         <MobileNav />
       </SidebarProvider>
     </TooltipProvider>
+    </MeProvider>
   );
 }

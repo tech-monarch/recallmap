@@ -5,6 +5,10 @@ import { ArrowRight, ClipboardCheck, Dumbbell, GraduationCap, Library, RefreshCw
 import type { LucideIcon } from "lucide-react";
 import { DemoBadge, EmptyState, PageHeader, SegBar, StateGlyph, StateRing } from "@/components/recallmap/shared";
 import { btnPrimary, btnSecondary, cardTitle, panel } from "@/components/recallmap/styles";
+import ContinuePractice from "@/components/recallmap/practice/ContinuePractice";
+import ProgressWidget from "@/components/recallmap/progress/ProgressWidget";
+import NextStepWidget from "@/components/recallmap/recommendations/NextStepWidget";
+import ReviewDueWidget from "@/components/recallmap/review/ReviewDueWidget";
 import { useLibrary } from "@/lib/recallmap/library-store";
 import { DEMO_LEARNER_DATA, EMPTY_LEARNER_DATA } from "@/lib/recallmap/demo-history";
 import { accentFor } from "@/lib/recallmap/accent";
@@ -37,6 +41,10 @@ export default function DashboardPage() {
   }
 
   const data = isDemo ? DEMO_LEARNER_DATA : EMPTY_LEARNER_DATA;
+  // Signed in: the figures below come from the learner's real evidence through the phase widgets. The demo-derived blocks stay for the
+  // signed-out demo only, because they are computed from sample data and would otherwise show zeros next to real answers.
+  const live = !isDemo;
+  const widgetSubject = subjects[0];
   const ids = subjects.map((s) => s.id);
   const firstMaterial = materials[0];
   const subjectName = (id: string) => subjects.find((s) => s.id === id)?.name ?? id;
@@ -94,6 +102,7 @@ export default function DashboardPage() {
               </>
             )}
 
+            {isDemo && (
             <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-2.5">
               {tiles.map((t) => (
                 <div key={t.label} className="rounded-2xl bg-brand-deep px-3 py-3 sm:px-3.5">
@@ -103,10 +112,14 @@ export default function DashboardPage() {
                 </div>
               ))}
             </dl>
+            )}
           </div>
         </section>
 
-        {/* Understanding overview */}
+        {/* Understanding overview: real learner state when signed in (B7), demo figures only for the demo */}
+        {live && widgetSubject ? (
+          <div className="lg:col-span-2"><ProgressWidget subjectId={widgetSubject.id} subjectName={widgetSubject.name} /></div>
+        ) : (
         <section aria-label="Understanding overview" className="flex flex-col rounded-[24px] border border-line bg-card p-5 lg:col-span-2">
           <h3 className={cardTitle}>Understanding</h3>
           <div className="mt-4 flex flex-1 flex-col items-center gap-5 sm:flex-row sm:items-center lg:flex-col xl:flex-row">
@@ -125,7 +138,19 @@ export default function DashboardPage() {
           </div>
           <Link href="/dashboard/progress" className={`${btnSecondary} mt-5 w-full`}>Open Progress <ArrowRight className="h-4 w-4" /></Link>
         </section>
+        )}
       </div>
+
+      {/* Signed-in widgets: each fetches its own phase endpoint and renders nothing when it has nothing to say or the call fails */}
+      {live && widgetSubject && (
+        <div className="space-y-4" aria-label="Your next steps">
+          <ContinuePractice subjectId={widgetSubject.id} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <NextStepWidget subjectId={widgetSubject.id} moreHref="/dashboard/recommendations" />
+            <ReviewDueWidget subjectId={widgetSubject.id} />
+          </div>
+        </div>
+      )}
 
       {/* Subjects */}
       <section aria-label="Subject progress" className="space-y-3">
@@ -145,7 +170,7 @@ export default function DashboardPage() {
                     </div>
                     <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-ink-3 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-brand" />
                   </div>
-                  {sp.total > 0 ? (
+                  {!isDemo ? null : sp.total > 0 ? (
                     <>
                       <p className="mt-4 font-ui text-[24px] font-bold leading-none tabular-nums text-ink">{sp.assessed}<span className="text-ink-3">/{sp.total}</span> <span className="text-[15px] font-semibold text-ink-2">concepts assessed</span></p>
                       <div className="mt-3"><SegBar counts={sp.counts} total={sp.total} name={`${s.name} overview`} /></div>
@@ -160,6 +185,7 @@ export default function DashboardPage() {
         </ul>
       </section>
 
+      {isDemo && (
       <div className="grid gap-4 lg:grid-cols-5">
         {/* Needs attention: compact, structured */}
         <section className={`${panel} p-5 lg:col-span-2`} aria-label="Knowledge gaps">
@@ -202,6 +228,7 @@ export default function DashboardPage() {
           {isDemo && <p className="mt-4 text-[13px] text-ink-3">Demo activity. No real dates yet.</p>}
         </section>
       </div>
+      )}
     </div>
   );
 }

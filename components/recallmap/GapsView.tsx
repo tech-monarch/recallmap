@@ -1,5 +1,7 @@
 "use client";
 
+import RealGaps from "@/components/recallmap/progress/RealGaps";
+
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, TriangleAlert } from "lucide-react";
@@ -10,7 +12,7 @@ import { useLibrary } from "@/lib/recallmap/library-store";
 import { DEMO_CONCEPTS } from "@/lib/recallmap/demo-data";
 import { stateOf, suspectedGaps } from "@/lib/recallmap/knowledge";
 
-export default function GapsView() {
+function DemoGapsView() {
   const { subjects, materials, isDemo } = useLibrary();
   const [filter, setFilter] = useState<string>("all");
   const [open, setOpen] = useState<string | null>(null);
@@ -83,4 +85,10 @@ export default function GapsView() {
       })()}
     </div>
   );
+}
+
+/** A signed-in learner sees their real learner states (B7); everyone else keeps the labelled demonstration unchanged. */
+export default function GapsView() {
+  const { source } = useLibrary();
+  return source === "account" ? <RealGaps /> : <DemoGapsView />;
 }

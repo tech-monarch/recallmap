@@ -1,0 +1,13 @@
+diff --git a/tests/server/db/migrations.test.ts b/tests/server/db/migrations.test.ts
+index 206599b..23d4b47 100644
+--- a/tests/server/db/migrations.test.ts
++++ b/tests/server/db/migrations.test.ts
+@@ -21,7 +21,7 @@ describe.skipIf(!hasDb)("migrations and constraints (real PostgreSQL)", () => {
+     expect(rows.map((r) => r.table_name)).toEqual(
+       [
+         "app_preferences", "auth_identities", "chunks", "concept_aliases", "concept_edges", "concepts", "conversation_messages", "conversations", "curriculum_nodes", "curriculum_templates", "curriculum_versions",
+-        "extraction_runs", "graph_evidence", "graph_revisions", "learning_event_deliveries", "learning_events", "learning_preferences", "material_sections", "material_texts", "materials", "merge_suggestions", "message_sources",
++        "extraction_runs", "graph_evidence", "graph_revisions", "learner_concept_states", "learner_state_transitions", "learning_event_deliveries", "learning_events", "learning_preferences", "material_sections", "material_texts", "materials", "merge_suggestions", "message_sources", "misconception_patterns",
+         "oauth_states", "policy_versions", "sessions", "subjects", "users", "worker_heartbeats",
+       ].sort(),
+     );

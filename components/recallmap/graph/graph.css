@@ -1,0 +1,21 @@
+/* React Flow theming: follow the app's own tokens so light and dark both work. */
+.rm-flow {
+  --xy-background-color: transparent;
+  --xy-node-border-radius: 14px;
+  --xy-edge-stroke-default: var(--ink-3);
+  --xy-edge-stroke-selected-default: var(--brand);
+  --xy-controls-button-background-color-default: var(--card);
+  --xy-controls-button-background-color-hover-default: var(--brand-soft);
+  --xy-controls-button-color-default: var(--ink);
+  --xy-controls-button-border-color-default: var(--line-strong);
+  --xy-minimap-background-color-default: var(--card);
+  --xy-attribution-background-color-default: transparent;
+  --xy-handle-background-color-default: var(--brand);
+  --xy-handle-border-color-default: var(--card);
+}
+.rm-flow .react-flow__node:focus-visible > div { outline: 3px solid var(--brand); outline-offset: 2px; }
+.rm-flow .react-flow__handle { width: 9px; height: 9px; opacity: 0.0; transition: opacity 120ms; }
+.rm-flow .react-flow__node:hover .react-flow__handle,
+.rm-flow .react-flow__node.selected .react-flow__handle,
+.rm-flow .react-flow__node:focus-within .react-flow__handle { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rm-flow * { transition: none !important; animation: none !important; } }

@@ -5,6 +5,9 @@ import {
   TriangleAlert,
   TrendingUp,
   History,
+  ClipboardCheck,
+  Compass,
+  RefreshCw,
   SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
@@ -18,7 +21,10 @@ export type NavItem = { name: string; short: string; href: string; icon: LucideI
 export const NAV_ITEMS: readonly NavItem[] = [
   { name: "Dashboard", short: "Dashboard", href: "/dashboard", icon: LayoutDashboard, tagline: "Your overview and next step.", mobile: "bar" },
   { name: "My Library", short: "Library", href: "/dashboard/library", icon: Library, tagline: "Subjects and materials.", mobile: "bar", also: ["/dashboard/map"] },
-  { name: "Study Sessions", short: "Sessions", href: "/dashboard/sessions", icon: MessagesSquare, tagline: "Study with the tutor.", mobile: "bar" },
+  { name: "Study Sessions", short: "Sessions", href: "/dashboard/sessions", icon: MessagesSquare, tagline: "Ask your companion.", mobile: "bar" },
+  { name: "Practice", short: "Practice", href: "/dashboard/practice", icon: ClipboardCheck, tagline: "Answer questions from your materials.", mobile: "more" },
+  { name: "Review", short: "Review", href: "/dashboard/review", icon: RefreshCw, tagline: "Keep what you know.", mobile: "more" },
+  { name: "Next Steps", short: "Next steps", href: "/dashboard/recommendations", icon: Compass, tagline: "Suggestions from your answers.", mobile: "more" },
   { name: "Knowledge Gaps", short: "Gaps", href: "/dashboard/gaps", icon: TriangleAlert, tagline: "Where understanding may be missing.", mobile: "more" },
   { name: "My Progress", short: "Progress", href: "/dashboard/progress", icon: TrendingUp, tagline: "What your answers show.", mobile: "bar" },
   { name: "Learning History", short: "History", href: "/dashboard/history", icon: History, tagline: "Sessions and assessments.", mobile: "more" },

@@ -1,10 +1,12 @@
+import { useMe } from "./me-store";
+
 /**
- * The signed-in learner's display name. There is no auth backend yet (docs/API_CONTRACTS.md),
- * so this returns null and the UI falls back to a generic greeting.
- * Integration point: return the real profile name here once sign-in exists; nothing else changes.
+ * The signed-in learner's display name from the server profile, or null (generic greeting) when nobody is signed in
+ * or sign-in is not configured.
  */
 export function useDisplayName(): string | null {
-  return null;
+  const { me } = useMe();
+  return me?.name ?? me?.email ?? null;
 }
 
 export function firstNameOf(name: string | null | undefined): string | null {

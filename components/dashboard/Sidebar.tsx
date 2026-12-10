@@ -1,17 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { paths } from "@/utils/paths";
 import { NAV_ITEMS, isActivePath } from "@/lib/recallmap/nav";
 import RecallMark from "@/components/recallmap/RecallMark";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import SidebarInspiration from "./SidebarInspiration";
 import { useDisplayName } from "@/lib/recallmap/user";
+import { useMe } from "@/lib/recallmap/me-store";
+import { signOutRequest } from "@/lib/auth/client";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const displayName = useDisplayName();
+  const { status } = useMe();
+  const router = useRouter();
+  const signOut = async () => {
+    try {
+      await signOutRequest();
+    } finally {
+      router.replace(paths.login); // leaving the workspace unmounts all signed-in state
+      router.refresh();
+    }
+  };
   const userName = displayName ?? "Guest";
   const initials = userName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "G";
 
@@ -53,6 +66,11 @@ export function AppSidebar() {
             <p className="truncate text-[12.5px] text-ink-3">Demo workspace</p>
           </div>
         </div>
+        {status === "signed-in" && (
+          <button type="button" onClick={() => void signOut()} className="mx-1 rounded-lg px-2 py-1.5 text-left font-ui text-[13px] font-semibold text-brand-text hover:bg-canvas">
+            Sign out
+          </button>
+        )}
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

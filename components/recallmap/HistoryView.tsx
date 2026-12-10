@@ -1,5 +1,7 @@
 "use client";
 
+import RealHistory from "@/components/recallmap/progress/RealHistory";
+
 import { useId, useState } from "react";
 import Link from "next/link";
 import { ClipboardCheck, Dumbbell, GraduationCap, History, RefreshCw, Repeat } from "lucide-react";
@@ -71,7 +73,7 @@ function Details({ a, data, nameOf, matId, subjectName, onClose }: { a: Learning
   );
 }
 
-export default function HistoryView() {
+function DemoHistoryView() {
   const { subjects, materials, isDemo } = useLibrary();
   const data = isDemo ? DEMO_LEARNER_DATA : EMPTY_LEARNER_DATA;
   const [filters, setFilters] = useState<HistoryFilters>(NO_FILTERS);
@@ -122,4 +124,10 @@ export default function HistoryView() {
       {openItem && <Details a={openItem} data={data} nameOf={nameOf} subjectName={subjectName(openItem.subjectId)} matId={matOf(openItem.subjectId)} onClose={() => setOpen(null)} />}
     </div>
   );
+}
+
+/** A signed-in learner sees their real learner states (B7); everyone else keeps the labelled demonstration unchanged. */
+export default function HistoryView() {
+  const { source } = useLibrary();
+  return source === "account" ? <RealHistory /> : <DemoHistoryView />;
 }

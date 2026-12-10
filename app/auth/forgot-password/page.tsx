@@ -1,18 +1,7 @@
-import AuthShell from "@/components/auth/AuthShell";
-import AuthCard from "@/components/auth/AuthCard";
-import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
+import { redirect } from "next/navigation";
+import { paths } from "@/utils/paths";
 
-export const metadata = { title: "Forgot password · RecallMap" };
-
-export default function ForgotPasswordPage() {
-  return (
-    <AuthShell>
-      <AuthCard
-        title="Forgot your password?"
-        subtitle="Enter your email to request a password reset link."
-      >
-        <ForgotPasswordForm />
-      </AuthCard>
-    </AuthShell>
-  );
+/** Accounts are created by signing in with Google; email/password is not offered. The old form components are parked. */
+export default function Page() {
+  redirect(paths.login);
 }

@@ -1,0 +1,85 @@
+B9 files changed: git diff --stat c53fb40de1f26a1f586c2559bb11d6b8f1846966..HEAD (taken before this file was added)
+
+ app/api/v1/review-sessions/[id]/close/route.ts     |   5 +
+ app/api/v1/review-sessions/[id]/route.ts           |   5 +
+ .../[id]/review/concepts/[conceptId]/route.ts      |   6 +
+ app/api/v1/subjects/[id]/review/overview/route.ts  |   5 +
+ app/api/v1/subjects/[id]/review/schedule/route.ts  |   5 +
+ app/api/v1/subjects/[id]/review/sessions/route.ts  |   5 +
+ app/dashboard/review/page.tsx                      |  10 +
+ components/recallmap/review/DueList.tsx            |  24 +
+ components/recallmap/review/ReviewDueWidget.tsx    |  29 ++
+ components/recallmap/review/ReviewHistory.tsx      |  22 +
+ components/recallmap/review/ReviewHome.tsx         | 145 ++++++
+ components/recallmap/review/UpcomingList.tsx       |  34 ++
+ components/recallmap/review/wording.ts             |  21 +
+ docs/engineering/DEFERRED_ENGINEERING.md           |  15 +
+ docs/phases/B9_DELIVERY.md                         | 170 +++++++
+ drizzle/0009_retention.sql                         |  75 ++++
+ drizzle/meta/_journal.json                         |   7 +
+ lib/recallmap/retention-api.ts                     |  12 +
+ src/contracts/retention-api.ts                     |  88 ++++
+ src/server/db/schema/retention.ts                  | 113 ++++-
+ src/server/http/retention-handlers.ts              |  43 ++
+ src/server/modules/retention/consumer.ts           |  11 +
+ src/server/modules/retention/dto.ts                |  38 ++
+ src/server/modules/retention/eligibility.ts        |  55 +++
+ src/server/modules/retention/engine.ts             | 453 +++++++++++++++++++
+ src/server/modules/retention/outcomes.ts           |  43 ++
+ src/server/modules/retention/policy.ts             |  42 ++
+ src/server/modules/retention/reader.ts             |  31 ++
+ src/server/modules/retention/repository.ts         | 131 ++++++
+ src/server/modules/retention/schedule.ts           |  80 ++++
+ src/server/modules/retention/text.ts               |  13 +
+ src/server/modules/retention/types.ts              |  15 +
+ src/server/phases/b9.ts                            |  34 +-
+ tests/retention-ui.test.tsx                        | 143 ++++++
+ tests/server/db/retention.test.ts                  | 493 +++++++++++++++++++++
+ tests/server/retention/conformance.test.ts         |  51 +++
+ tests/server/retention/eligibility.test.ts         |  72 +++
+ tests/server/retention/outcomes.test.ts            |  68 +++
+ tests/server/retention/schedule.test.ts            | 133 ++++++
+ 39 files changed, 2734 insertions(+), 11 deletions(-)
+
+New files:
+  app/api/v1/review-sessions/[id]/close/route.ts
+  app/api/v1/review-sessions/[id]/route.ts
+  app/api/v1/subjects/[id]/review/concepts/[conceptId]/route.ts
+  app/api/v1/subjects/[id]/review/overview/route.ts
+  app/api/v1/subjects/[id]/review/schedule/route.ts
+  app/api/v1/subjects/[id]/review/sessions/route.ts
+  app/dashboard/review/page.tsx
+  components/recallmap/review/DueList.tsx
+  components/recallmap/review/ReviewDueWidget.tsx
+  components/recallmap/review/ReviewHistory.tsx
+  components/recallmap/review/ReviewHome.tsx
+  components/recallmap/review/UpcomingList.tsx
+  components/recallmap/review/wording.ts
+  docs/phases/B9_DELIVERY.md
+  drizzle/0009_retention.sql
+  lib/recallmap/retention-api.ts
+  src/contracts/retention-api.ts
+  src/server/http/retention-handlers.ts
+  src/server/modules/retention/consumer.ts
+  src/server/modules/retention/dto.ts
+  src/server/modules/retention/eligibility.ts
+  src/server/modules/retention/engine.ts
+  src/server/modules/retention/outcomes.ts
+  src/server/modules/retention/policy.ts
+  src/server/modules/retention/reader.ts
+  src/server/modules/retention/repository.ts
+  src/server/modules/retention/schedule.ts
+  src/server/modules/retention/text.ts
+  src/server/modules/retention/types.ts
+  tests/retention-ui.test.tsx
+  tests/server/db/retention.test.ts
+  tests/server/retention/conformance.test.ts
+  tests/server/retention/eligibility.test.ts
+  tests/server/retention/outcomes.test.ts
+  tests/server/retention/schedule.test.ts
+
+Modified files:
+  docs/engineering/DEFERRED_ENGINEERING.md
+  drizzle/meta/_journal.json
+  src/server/db/schema/retention.ts
+  src/server/phases/b9.ts

@@ -1,3 +1,5 @@
+> **Partly superseded (2026-11-04).** The approved architecture and the proposed API are now in `docs/architecture/SYSTEM_ARCHITECTURE.md` and `docs/architecture/API_DOCUMENTATION.md`. This file is kept for history; where they conflict, the new documents win (Google-only auth, Next API + worker, Drizzle, R2, `/api/v1`).
+
 # Planned API contracts (NOT IMPLEMENTED)
 All endpoints require an authenticated session except authentication and recovery. JSON unless noted. Errors: `{ "error": { "code": string, "message": string } }`.
 
@@ -29,7 +31,8 @@ The auth pages call these routes from `lib/auth/api.ts`. Set `NEXT_PUBLIC_API_BA
 ## Tutor
 - `POST /api/tutor` ← `TutorRequest` (`lib/recallmap/tutor.ts`: `subjectId, materialId, conceptId|null, mode: answer|simpler|steps|example|analogy, question?`) → `{ text, source: "gemini", conceptId }`. Server selects only relevant context (concept, prerequisites, recent mistakes, preferences, relevant material passages). On both keys unavailable: `503 { error.code: "ai_unavailable" }`; the UI shows a message and everything else keeps working.
 
-## Assessments
+## Assessments (B6, built: see `docs/handoff/CURRENT_PROJECT_STATE.md` section 9 for the twelve endpoints and `src/contracts/assessment.ts` for the schemas)
+The sketch below is the original plan and is **superseded**: attempts and answers are separate resources, grading happens once at submit, and the answer key and feedback are never sent while an attempt is in progress.
 - `GET /api/concepts/:id/practice` → questions. `POST /api/assessments` ← `{ questionId, answerId }` → `{ correct, explanation, observed: "incorrect"|"correct", inferredMisconception?: { text, confidence } }` and updates learner state. Grading of multiple choice is local/deterministic and must work with AI down.
 
 ## Progress and history (UI built in milestone 5 against `LearnerData` in `lib/recallmap/types.ts`)

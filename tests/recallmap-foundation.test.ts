@@ -7,7 +7,7 @@ import { DEMO_CONCEPTS, DEMO_LEARNER_STATES } from "@/lib/recallmap/demo-data";
 describe("RecallMap foundation", () => {
   it("lists the sidebar sections, with the knowledge map reached through subjects", () => {
     expect(NAV_ITEMS.map((n) => n.name)).toEqual([
-      "Dashboard", "My Library", "Study Sessions",
+      "Dashboard", "My Library", "Study Sessions", "Practice",
       "Knowledge Gaps", "My Progress", "Learning History", "Preferences",
     ]);
     expect(NAV_ITEMS.some((n) => n.href === "/dashboard/map")).toBe(false);

@@ -1,0 +1,8 @@
+PASS no invented user/institution counts
+PASS no testimonials/awards/certifications
+PASS no exam board / country / competitor names
+PASS tagline present
+PASS companion honesty statement present
+PASS 'Not a screenshot' captions >= 4
+PASS unfinished statuses present
+word count: 1577

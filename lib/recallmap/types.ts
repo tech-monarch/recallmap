@@ -3,7 +3,16 @@
  * Keep the CONCEPT GRAPH (subject-level, learner-independent) separate from
  * LEARNER EVIDENCE (per-learner assessment state). See HANDOFF.md.
  */
-export type Subject = { id: string; name: string; description: string };
+export type Subject = {
+  id: string;
+  name: string;
+  description: string;
+  /** Present for a signed-in learner's own subjects. How they study it: school, tertiary or independent. */
+  context?: "school" | "tertiary" | "independent";
+  levelLabel?: string | null;
+  periodLabel?: string | null;
+  templateTitle?: string | null;
+};
 
 export type Material = {
   id: string;

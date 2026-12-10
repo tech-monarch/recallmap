@@ -1,0 +1,23 @@
+Archive:        RecallMap_2026-11-29_B4_KnowledgeGraph.zip   (created 2026-11-29)
+What it is:     the COMPLETE RecallMap project source exactly as committed, including docs/handoff/ (updated for B3 and B4), plus this manifest.
+Git commit:     e5bd21e525de98ef33ffd863192b9e5425c464a3  (local HEAD of main; three B4 commits on top of the B3 work and the extraction-quality fix)
+PUSH STATUS:    NOT PUSHED (by instruction). GitHub main is still 74856a1. 14 local commits exist only in RecallMap_2026-11-29_B4_KnowledgeGraph_full-history.bundle and this ZIP. No credential was used or requested.
+COUNTS: see the bottom of this file (filled in after the archive was built).
+Checks run on THIS tree (a fresh clone made from the bundle, Node 24.22, local PostgreSQL 16, Google MOCKED, 2026-11-29):
+  typecheck pass | lint 0 errors, 1 warning (KI-18) | no import cycles (91 files) | 350 unit/component tests | 202 database tests (none skipped; incl. a real pg-boss worker)
+  175 real-server end-to-end checks (production build, embedded worker, real queue, local disk storage) | production build pass | npm audit --omit=dev: 0 | node scripts/check-docs.mjs: all checks passed
+  18 mutation checks on the B4 rules, all caught (plus 22 earlier and 7 for B3).
+  The extraction regression checks and the full end-to-end suite were re-run after the extraction-quality fix, as requested.
+NOT verified: the knowledge-graph canvas in a real browser, with keyboard or screen reader (KI-49); how a REAL model extracts concepts (KI-47: only a rule-based test extractor over sample material exists);
+  a real Google sign-in; Aiven, Render, Cloudflare R2, any AI provider; GitHub Actions (workflow stored as docs/deployment/ci.yml.example, not active); docker-compose.yml.
+The AI gate: the learner's own material is never sent to any extractor or provider (DR-37). Enabling a real provider needs your explicit approval (DR-18).
+What is new since the B3 package: the extraction-quality fix (LaTeX ligatures, hyphenation, headers, tables), chunk overlap at sentence starts, and B4: the knowledge graph (engine, evidence provenance, review, map, sample subject). See docs/milestones/CURRENT_STATUS.md.
+Excluded on purpose: .git, node_modules, .next, caches, build output, uploaded files (.data), any .env file with values, credentials of any kind.
+Start:          unzip, read START_HERE.md then docs/handoff/NEXT_AI_START_HERE.md. First commands: npm ci; npm run validate; node scripts/check-docs.mjs (Node 24).
+
+COUNTS (exact):
+  tracked files in the repository at that commit ..... 353
+  + this MANIFEST.txt ................................ 1
+  = total files in the archive ....................... 354
+  directory entries (incl. the root RecallMap/ folder) .. 121
+  total archive entries (files + directories) ........ 475
