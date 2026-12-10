@@ -59,9 +59,9 @@ describe.skipIf(!hasDb)("B9 retention (real PostgreSQL; mocks for evidence, comp
     composer = new MockAssessmentComposer({ uncovered: o.uncovered });
     const ports = new PortRegistry({ allowMocks: true });
     const g = () => graphFor(subjectA);
-    ports.provide("confirmedGraph", { isMock: true, getConfirmedGraph: (q) => new MockConfirmedGraphReader(g()).getConfirmedGraph(q), resolveConcepts: (q) => new MockConfirmedGraphReader(g()).resolveConcepts(q) } as never);
-    ports.provide("learnerState", { isMock: true, getSubjectStates: (q) => new MockLearnerStateProvider({ graph: g(), userId: a.id, states }).getSubjectStates(q), getConceptState: (q) => new MockLearnerStateProvider({ graph: g(), userId: a.id, states }).getConceptState(q) } as never);
-    ports.provide("evidence", { isMock: true, listForConcepts: (q) => new MockEvidenceProvider(evidence).listForConcepts(q), listSince: (q) => new MockEvidenceProvider(evidence).listSince(q), countsBySubject: (q) => new MockEvidenceProvider(evidence).countsBySubject(q) } as never);
+    ports.provide("confirmedGraph", { isMock: true, getConfirmedGraph: (q: Parameters<MockConfirmedGraphReader["getConfirmedGraph"]>[0]) => new MockConfirmedGraphReader(g()).getConfirmedGraph(q), resolveConcepts: (q: Parameters<MockConfirmedGraphReader["resolveConcepts"]>[0]) => new MockConfirmedGraphReader(g()).resolveConcepts(q) } as never);
+    ports.provide("learnerState", { isMock: true, getSubjectStates: (q: Parameters<MockLearnerStateProvider["getSubjectStates"]>[0]) => new MockLearnerStateProvider({ graph: g(), userId: a.id, states }).getSubjectStates(q), getConceptState: (q: Parameters<MockLearnerStateProvider["getConceptState"]>[0]) => new MockLearnerStateProvider({ graph: g(), userId: a.id, states }).getConceptState(q) } as never);
+    ports.provide("evidence", { isMock: true, listForConcepts: (q: Parameters<MockEvidenceProvider["listForConcepts"]>[0]) => new MockEvidenceProvider(evidence).listForConcepts(q), listSince: (q: Parameters<MockEvidenceProvider["listSince"]>[0]) => new MockEvidenceProvider(evidence).listSince(q), countsBySubject: (q: Parameters<MockEvidenceProvider["countsBySubject"]>[0]) => new MockEvidenceProvider(evidence).countsBySubject(q) } as never);
     ports.provide("assessmentComposer", composer);
     events = o.events ? o.events(h.db) : new LearningEvents(h.db, silent);
     repo = new RetentionRepository(h.db);

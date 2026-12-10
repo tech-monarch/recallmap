@@ -25,6 +25,16 @@ function fakeFetch(responses: Array<{ status?: number; body: unknown; headers?: 
 const okBody = (text: string) => ({ candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 11, candidatesTokenCount: 7 }, modelVersion: "gemini-test-001" });
 const provider = (f: ReturnType<typeof fakeFetch>) => new GeminiProvider({ apiKey: KEY, model: "gemini-test", fetchImpl: f.fn });
 const req = { task: "concept_extraction" as const, dataSource: "learner" as const, system: "SYS", prompt: "PROMPT" };
+/** Awaits a promise that must reject, and narrows the rejection to `ctor` (anything else, or resolving, fails the test). */
+async function rejectionOf<E extends Error>(p: Promise<unknown>, ctor: new (...args: never[]) => E): Promise<E> {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof ctor) return e;
+    throw e;
+  }
+  throw new Error("expected the promise to reject");
+}
 
 describe("Gemini adapter: request", () => {
   it("sends the key in a header, never in the URL, with the system prompt, the user prompt and JSON mode", async () => {
@@ -91,13 +101,13 @@ describe("Gemini adapter: failures map to vendor-neutral kinds", () => {
   });
   it("turns network errors and aborts into unavailable and timeout, and never leaks the key into an error", async () => {
     const net = provider(fakeFetch([new TypeError("fetch failed")]));
-    const e1 = await net.generateText(req).catch((e) => e as AiProviderError);
+    const e1 = await rejectionOf(net.generateText(req), AiProviderError);
     expect(e1).toBeInstanceOf(AiProviderError);
     expect(e1.kind).toBe("unavailable");
     const abort = Object.assign(new Error("aborted"), { name: "TimeoutError" });
-    expect((await provider(fakeFetch([abort])).generateText(req).catch((e) => e as AiProviderError)).kind).toBe("timeout");
+    expect((await rejectionOf(provider(fakeFetch([abort])).generateText(req), AiProviderError)).kind).toBe("timeout");
     const f = fakeFetch([{ status: 400, body: JSON.stringify({ error: { message: `echo ${KEY}` } }) }]);
-    const e2 = await provider(f).generateText(req).catch((e) => e as Error);
+    const e2 = await rejectionOf(provider(f).generateText(req), Error);
     expect(String(e2.message)).not.toContain("AIzaSy"); // even if the vendor echoes the key, it is redacted
     expect(String(e2.message)).not.toContain(KEY);
     expect(String(e2.message)).toContain("[redacted]");

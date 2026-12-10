@@ -160,7 +160,7 @@ export class RecommendationEngine {
           await repo.update(tx, userId, op.id, op.rewrite ? { rank: i.rank, conceptName: i.conceptName, title: i.title, explanation: { text: i.text, basis: "deterministic", facts: i.facts }, action: i.action, factsHash: i.factsHash, policyVersion: pol.version } : { rank: i.rank });
         } else {
           const i = op.item;
-          await repo.insert(tx, userId, subjectId, { conceptId: i.conceptId, conceptName: i.conceptName, ruleCode: i.rule, rank: i.rank, title: i.title, explanation: { text: i.text, basis: "deterministic", facts: i.facts }, action: i.action, factsHash: i.factsHash, policyVersion: pol.version });
+          await repo.insert(tx, userId, subjectId, { userId, subjectId, conceptId: i.conceptId, conceptName: i.conceptName, ruleCode: i.rule, rank: i.rank, title: i.title, explanation: { text: i.text, basis: "deterministic", facts: i.facts }, action: i.action, factsHash: i.factsHash, policyVersion: pol.version });
         }
       }
       // A goal is achieved once, when every one of its (still existing) concepts is demonstrated.

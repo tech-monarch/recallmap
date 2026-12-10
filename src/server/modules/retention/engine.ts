@@ -107,7 +107,7 @@ export class RetentionEngine {
         } else if (row.status === "scheduled") {
           const d = eligibility({ state: null, lastEvidenceAt: null, row: facts(row), policy });
           if (d.action === "pause") {
-            rows.set(id, await this.d.repo.writeRow(tx, this.writeFor(row, pauseSchedule(scheduleOf(row)), d.pausedReason ?? "concept_removed", version)));
+            rows.set(id, await this.d.repo.writeRow(tx, this.writeFor({ ...row, enrolment: row.enrolment as RowWrite["enrolment"] }, pauseSchedule(scheduleOf(row)), d.pausedReason ?? "concept_removed", version)));
             out.paused++;
           }
         }
