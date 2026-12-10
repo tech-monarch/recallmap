@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx scripts/migrate.mts",
     "db:seed": "tsx scripts/seed-curriculum.ts",
     "worker": "tsx worker/index.ts",
     "test:db": "vitest run --config vitest.db.config.mts",
